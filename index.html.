@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eureka Business Assistant — Prototype</title>
+<style>
+:root{--navy:#14213d;--blue:#3157d5;--bg:#f4f6fb;--ink:#172033;--muted:#68738a;--line:#e4e8f0;--green:#16845b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--ink)}
+header{background:var(--navy);color:white;padding:22px 18px}
+.wrap{max-width:980px;margin:auto}header .brand{font-size:23px;font-weight:800;letter-spacing:.3px}header p{margin:6px 0 0;color:#d5def3;font-size:14px}
+main{max-width:980px;margin:20px auto;padding:0 14px}
+.notice{background:#fff8e8;border:1px solid #f0d99f;color:#6f5314;padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.45;margin-bottom:16px}
+.tabs{display:flex;gap:8px;overflow:auto;padding-bottom:12px}
+.tab{border:1px solid var(--line);background:white;border-radius:10px;padding:11px 14px;font-weight:700;white-space:nowrap;color:var(--ink);cursor:pointer}
+.tab.active{background:var(--blue);border-color:var(--blue);color:white}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 5px 18px #18274a0a}
+h2{margin:0 0 5px;font-size:21px} .sub{color:var(--muted);font-size:13px;margin:0 0 18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:13px;font-weight:700;margin:0 0 6px}
+input,textarea,select{width:100%;padding:11px 12px;border:1px solid #d8deea;border-radius:9px;font:inherit;font-size:14px;background:#fff;color:var(--ink)}
+textarea{min-height:86px;resize:vertical}
+.field{margin-bottom:13px}.full{grid-column:1/-1}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+button.primary,button.secondary{border:0;border-radius:9px;padding:12px 16px;font-weight:700;cursor:pointer}
+.primary{background:var(--blue);color:white}.secondary{background:#edf1fb;color:#23365e}
+table{width:100%;border-collapse:collapse;margin:10px 0 14px;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:9px 6px;text-align:left}
+th{color:var(--muted)}td input{padding:8px}
+.total{text-align:right;font-size:19px;font-weight:800;margin:12px 0}
+.output{white-space:pre-wrap;background:#f7f8fc;border:1px solid var(--line);padding:14px;border-radius:10px;line-height:1.5;font-size:14px}
+.small{font-size:12px;color:var(--muted);line-height:1.5;margin-top:15px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.panel{padding:14px}header{padding:19px 15px}}
+@media print{header,main>.notice,.tabs,.no-print,footer{display:none!important}body{background:white}.panel{border:0;box-shadow:none;padding:0}main{margin:0;padding:0}.print-area{display:block!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="brand">EUREKA <span style="font-weight:400">Business Assistant</span></div><p>Des outils simples pour mieux gérer votre activité.</p></div></header>
+<main>
+<div class="notice"><b>Prototype de démonstration :</b> vos informations restent dans ce navigateur. Cette version ne crée pas encore de compte en ligne, ne synchronise pas les appareils et n'accepte pas les paiements.</div>
+<div class="tabs no-print">
+<button class="tab active" data-tab="doc">Facture / Devis / Reçu</button>
+<button class="tab" data-tab="ad">Publicité</button>
+</div>
+<section class="panel" id="doc">
+<h2>Créer un document professionnel</h2><p class="sub">Remplissez les informations, ajoutez vos articles, puis imprimez ou enregistrez en PDF.</p>
+<div class="grid">
+<div class="field"><label>Type de document</label><select id="type"><option>Facture</option><option>Devis</option><option>Reçu</option></select></div>
+<div class="field"><label>Devise</label><select id="currency"><option>USD ($)</option><option>CDF (FC)</option></select></div>
+<div class="field"><label>Nom de votre entreprise</label><input id="business" placeholder="Ex. Eureka Services"></div>
+<div class="field"><label>Téléphone / WhatsApp</label><input id="phone" placeholder="+243 ..."></div>
+<div class="field"><label>Nom du client</label><input id="client" placeholder="Nom du client"></div>
+<div class="field"><label>Date</label><input id="date" type="date"></div>
+<div class="field full"><label>Adresse ou description (facultatif)</label><input id="desc" placeholder="Adresse, objet de la prestation..."></div>
+</div>
+<h3 style="font-size:15px;margin:15px 0 5px">Articles ou services</h3>
+<table><thead><tr><th style="width:48%">Désignation</th><th>Quantité</th><th>Prix unitaire</th><th></th></tr></thead><tbody id="items"></tbody></table>
+<div class="actions no-print"><button class="secondary" id="add">+ Ajouter une ligne</button></div>
+<div class="total" id="total">Total : 0,00 $</div>
+<div class="actions no-print"><button class="primary" id="preview">Prévisualiser le document</button><button class="secondary" id="print">Imprimer / PDF</button></div>
+<div id="previewArea" class="print-area" style="display:none;margin-top:20px"></div>
+</section>
+<section class="panel" id="ad" style="display:none">
+<h2>Créer un texte publicitaire</h2><p class="sub">Préparez une annonce à publier sur WhatsApp, Facebook ou Instagram.</p>
+<div class="field"><label>Nom de votre activité</label><input id="adBusiness" placeholder="Ex. Boutique Grâce"></div>
+<div class="field"><label>Produit ou service à vendre</label><input id="product" placeholder="Ex. Vente de chaussures pour hommes"></div>
+<div class="grid">
+<div class="field"><label>Prix (facultatif)</label><input id="price" placeholder="Ex. 15 $"></div>
+<div class="field"><label>Contact WhatsApp</label><input id="adPhone" placeholder="+243 ..."></div>
+</div>
+<div class="field"><label>Avantage principal pour le client</label><textarea id="benefit" placeholder="Ex. Livraison possible à Kinshasa, qualité garantie..."></textarea></div>
+<div class="actions no-print"><button class="primary" id="generateAd">Générer mon annonce</button><button class="secondary" id="copyAd">Copier le texte</button></div>
+<div id="adOutput" class="output" style="margin-top:15px">Votre texte publicitaire apparaîtra ici.</div>
+<p class="small">Cette première version utilise un modèle de rédaction automatique simple. La connexion à une véritable IA sera ajoutée dans une prochaine étape.</p>
+</section>
+<p class="small">Eureka Business Assistant — prototype initial. Vérifiez toujours les informations, montants et coordonnées avant d'envoyer un document à un client.</p>
+</main>
+<footer>© Eureka Business Assistant · Prototype de test</footer>
+<script>
+const $=id=>document.getElementById(id);
+const today=new Date();$('date').value=today.toISOString().slice(0,10);
+function addRow(name='',qty=1,price=''){const tr=document.createElement('tr');tr.innerHTML=`<td><input class="item-name" placeholder="Ex. Installation" value="${name}"></td><td><input class="item-qty" type="number" min="0" step="1" value="${qty}"></td><td><input class="item-price" type="number" min="0" step="0.01" placeholder="0.00" value="${price}"></td><td><button class="secondary remove" type="button">×</button></td>`;$('items').appendChild(tr);tr.querySelectorAll('input').forEach(x=>x.addEventListener('input',updateTotal));tr.querySelector('.remove').onclick=()=>{tr.remove();updateTotal()};updateTotal()}
+function currency(){return $('currency').value.startsWith('CDF')?'FC':'$'}
+function fmt(n){return Number(n||0).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function updateTotal(){let sum=0;document.querySelectorAll('#items tr').forEach(r=>sum+=(Number(r.querySelector('.item-qty').value)||0)*(Number(r.querySelector('.item-price').value)||0));$('total').textContent='Total : '+fmt(sum)+' '+currency();return sum}
+addRow();
+$('add').onclick=()=>addRow();
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));$('doc').style.display=b.dataset.tab==='doc'?'block':'none';$('ad').style.display=b.dataset.tab==='ad'?'block':'none'});
+function makeDoc(){let rows=[...document.querySelectorAll('#items tr')].map(r=>({name:r.querySelector('.item-name').value||'Article / service',qty:Number(r.querySelector('.item-qty').value)||0,price:Number(r.querySelector('.item-price').value)||0}));let sum=rows.reduce((a,x)=>a+x.qty*x.price,0);let type=$('type').value;let lines=rows.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.qty}</td><td>${fmt(x.price)} ${currency()}</td><td>${fmt(x.qty*x.price)} ${currency()}</td></tr>`).join('');return `<div style="font-family:Arial;color:#172033;max-width:760px;margin:auto"><div style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap"><div><h1 style="color:#14213d;margin-bottom:4px">${esc($('business').value||'Votre entreprise')}</h1><div>${esc($('phone').value)}</div></div><div style="text-align:right"><h2>${type.toUpperCase()}</h2><div>Date : ${esc($('date').value)}</div></div></div><hr style="border:0;border-top:2px solid #3157d5;margin:22px 0"><p><b>Client :</b> ${esc($('client').value||'—')}</p><p>${esc($('desc').value)}</p><table style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left;border-bottom:1px solid #aaa;padding:9px">Désignation</th><th style="text-align:left;border-bottom:1px solid #aaa">Qté</th><th style="text-align:left;border-bottom:1px solid #aaa">Prix unitaire</th><th style="text-align:left;border-bottom:1px solid #aaa">Montant</th></tr></thead><tbody>${lines}</tbody></table><h2 style="text-align:right;margin-top:25px">TOTAL : ${fmt(sum)} ${currency()}</h2><p style="margin-top:45px;color:#68738a;font-size:12px">Merci pour votre confiance.</p></div>`}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('preview').onclick=()=>{$('previewArea').innerHTML=makeDoc();$('previewArea').style.display='block';$('previewArea').scrollIntoView({behavior:'smooth',block:'start'})};
+$('print').onclick=()=>{$('previewArea').innerHTML=makeDoc();$('previewArea').style.display='block';window.print()};
+$('generateAd').onclick=()=>{let b=$('adBusiness').value.trim()||'Notre entreprise',p=$('product').value.trim()||'notre produit ou service',price=$('price').value.trim(),benefit=$('benefit').value.trim(),phone=$('adPhone').value.trim();let t=`✨ BESOIN DE ${p.toUpperCase()} ?\n\nDécouvrez l'offre de ${b} !\n\n${benefit?benefit+'\n\n':''}${price?'Prix : '+price+'\n\n':''}📲 Commande et renseignements : ${phone||'Contactez-nous en message privé'}\n\nFaites-nous confiance et passez votre commande dès aujourd'hui !`; $('adOutput').textContent=t};
+$('copyAd').onclick=async()=>{try{await navigator.clipboard.writeText($('adOutput').textContent);$('copyAd').textContent='Copié !'}catch(e){alert('Sélectionnez le texte puis copiez-le manuellement.')}};
+</script>
+</body></html>
